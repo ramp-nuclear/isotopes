@@ -25,10 +25,6 @@ def test_al_properties():
     assert Al27.mass == pytest.approx(27, 1e-2)
 
 
-def test_ground_state_excitation_energy_is_zero_by_Co60_example():
-    assert isotopes.Co60.excitation_energy == 0.0
-
-
 @pytest.mark.parametrize(
     'name, energy',
     [('Na24m', 472.2074e3),     # NUBASE2020, keV -> eV
@@ -40,15 +36,6 @@ def test_isomer_excitation_energy_is_a_float_in_eV(name, energy):
     excitation_energy = getattr(isotopes, name).excitation_energy
     assert type(excitation_energy) is float
     assert excitation_energy == pytest.approx(energy, rel=1e-9)
-
-
-def test_excitation_energy_is_a_float():
-    assert type(isotopes.Na24m.excitation_energy) is float
-
-
-@pytest.mark.parametrize('name', ['H', 'Fe', 'U'])
-def test_element_excitation_energy_is_none(name):
-    assert getattr(isotopes, name).excitation_energy is None
 
 
 def test_excitation_energy_is_zero_for_every_ground_state():
