@@ -41,7 +41,7 @@ class _NubaseRecord(NamedTuple):
     mass: float
     decay: float
     abundance: float  # NaN for natural elements (A=0)
-    excitation_energy: float
+    excitation_energy: float | None
 
 
 def _load_nubase() -> dict[int, _NubaseRecord]:
@@ -52,7 +52,7 @@ def _load_nubase() -> dict[int, _NubaseRecord]:
         return {int(zaid): _NubaseRecord(int(z), int(a), int(m), name,
                                          float(mass), float(decay),
                                          float(abundance) if abundance else nan,
-                                         float(exc_ener) if exc_ener else nan,
+                                         float(exc_ener) if exc_ener else None,
                                          )
                 for zaid, z, a, m, name, mass, decay, abundance, exc_ener in reader}
 
