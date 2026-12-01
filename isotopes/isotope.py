@@ -47,6 +47,11 @@ class Isotope(ZAID):
     abundance: float or dict[Isotope, float]
         Fractional natural abundance of the isotope in nature.
         For elements, this is a dictionary for its naturally occuring isotopes.
+    excitation_energy: float or None
+        Excitation energy (eV) of this nuclear state relative to the state NUBASE
+        labels as the ground state: 0 for ground states, None for elements.
+        Where the order of the two levels is uncertain, NUBASE can give an isomer
+        at or below the labelled ground state; its energy is then None (unknown).
 
     Examples
     --------
@@ -72,6 +77,8 @@ class Isotope(ZAID):
         except KeyError as e:
             raise UnknownIsotopeError(f"Unknown isotope for {(Z, A, m)=}") from e
         obj.decay = float(cls._df.loc[obj]['decay'])
+        excitation_energy = cls._df.loc[obj]['excitation_energy']
+        obj.excitation_energy = None if pd.isna(excitation_energy) else float(excitation_energy)
         if A == 0:
             df = cls._df[cls._df['z'] == Z].set_index(['z', 'a', 'm'])
             obj.abundance = {Isotope(z, a, n): float(val) for (z, a, n), val in

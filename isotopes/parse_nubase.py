@@ -230,6 +230,11 @@ def parse_nubase(input, output, format):
                   df['T'] * parse_time_unit(df['Tu']),
                   df['T'])
     decay = np.log(2) / hl
+    # NUBASE gives the excitation energy in keV, of excited states only. Where the
+    # order of two levels is uncertain it can be 0 or negative: the energy of such
+    # an isomer is unknown (empty).
+    excitation_energy = np.where(m == 0, 0.0,
+                                 np.where(df['exc'] > 0.0, df['exc'] * kilo, np.nan))
     abundance = parse_abundance(df['BR'])
     zaid = Z * 10000 + A * 10 + m
     dg = pd.DataFrame({'z': Z.values,
@@ -238,7 +243,8 @@ def parse_nubase(input, output, format):
                        'name': parse_name(df['name'], m),
                        'mass': mass.values,
                        'decay': decay,
-                       'abundance': abundance
+                       'abundance': abundance,
+                       'excitation_energy': excitation_energy,
                        }, index=zaid)
     dg = dg.loc[(dg['m'] <= 6) & (dg['mass'] > 0.0)]
     dn = {}
@@ -255,7 +261,8 @@ def parse_nubase(input, output, format):
                 'mass': np.average(dd['mass'],
                                    weights=dd['abundance']),
                 'decay': 0.0,
-                'abundance': np.nan
+                'abundance': np.nan,
+                'excitation_energy': np.nan,
             }
         else:
             raise ValueError('Wrong sum of abundances')
