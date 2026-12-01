@@ -60,7 +60,7 @@ def test_excitation_energy_is_zero_for_every_ground_state_and_known_for_every_is
     assert all(not math.isnan(nuc.excitation_energy) for nuc in isomers)
 
 
-def test_isomer_excitation_energy_is_kept_as_nubase_gives_it_when_the_level_order_is_unknown():
-    # NUBASE2020: 91Ru m at -340(500) keV, 56Sc m at 0#(100) keV
-    assert isotopes.Ru91m.excitation_energy == pytest.approx(-340e3)
-    assert isotopes.Sc56m.excitation_energy == 0.0
+@pytest.mark.parametrize('name', ['Ru91m', 'Pm154m', 'Sc56m'])
+def test_isomer_excitation_energy_is_clipped_to_zero_when_nubase_gives_it_below_zero(name):
+    # NUBASE2020: 91Ru m at -340(500) keV, 154Pm m at -230(50) keV, 56Sc m at 0#(100) keV
+    assert getattr(isotopes, name).excitation_energy == 0.0
