@@ -171,7 +171,7 @@ class Isotope(ZAID):
 
     @property
     def excitation_energy(self) -> float | None:
-        """Excitation energy, in eV, of the isomer decaying to its ground state.
+        """Excitation energy, in eV, of the isomer relative to its ground state.
 
         It is nan if the information is missing in the data, 0 for ground states.
 

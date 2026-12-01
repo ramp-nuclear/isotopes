@@ -293,7 +293,8 @@ def parse_nubase(input, output, format):
                   df['T'] * parse_time_unit(df['Tu']),
                   df['T'])
     decay = np.log(2) / hl
-    excitation_energy = np.where(m == 0, 0.0, np.maximum(df['exc'] * kilo, 0.0))
+    excitation_energy = np.where(m == 0, 0.0,
+                                 np.where(df['exc'] > 0.0, df['exc'] * kilo, np.nan))
     abundance = parse_abundance(df['BR'])
     zaid = Z * 10000 + A * 10 + m
     dg = pd.DataFrame({'z': Z.values,
