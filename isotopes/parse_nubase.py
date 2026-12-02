@@ -205,7 +205,7 @@ def ispositive(x):
 
 
 def parse_nubase(input, output, format):
-    (*names,), (*colspecs,), (*dtypes,) = unzip(nubase_colspecs(format))
+    (*names,), (*colspecs,), (*_dtypes,) = unzip(nubase_colspecs(format))
     converters = {
         'mass': optional_float,
         'dmass': optional_float,

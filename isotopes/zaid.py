@@ -1,5 +1,5 @@
-from functools import lru_cache
-from typing import Optional, Type, TypeVar
+from functools import cache
+from typing import Self
 
 from isotopes._format import (
     _isomer_symbols,
@@ -8,8 +8,6 @@ from isotopes._format import (
     _isotope_regex_isomer_m_format,
     _isotope_symbols,
 )
-
-T = TypeVar('T')
 
 
 def _represent_isotope(symbol: str, a: int, m: int) -> str:
@@ -50,7 +48,7 @@ class ZAID(int):
     """
 
     # noinspection PyInitNewSignature
-    @lru_cache(maxsize=None)
+    @cache
     def __new__(cls, Z: int, A: int, m: int, /):
         if Z < 0:
             raise ValueError(f"{Z=} must be non-negative.")
@@ -64,17 +62,16 @@ class ZAID(int):
         return self.Z, self.A, self.m
 
     @classmethod
-    def from_int(cls: Type[T], num: int) -> T:
+    def from_int(cls, num: int) -> Self:
         """Creates the object representation from its corresponding integer value.
 
         """
         Z, res = divmod(num, 10000)
         A, m = divmod(res, 10)
-        # noinspection PyArgumentList
         return cls(Z, A, m)
 
     @classmethod
-    def from_name(cls: Type[T], s: str) -> T:
+    def from_name(cls, s: str) -> Self:
         """Creates the object representation from its corresponding symbol value or name.
         """
         try:
@@ -88,7 +85,6 @@ class ZAID(int):
         else:
             Z = _isotope_symbols.inverse[name]
         A = int(A or 0)
-        # noinspection PyArgumentList
         return cls(Z, A, m)
 
     @property
@@ -115,7 +111,7 @@ class ZAID(int):
         return self % 10
 
     @property
-    def symbol(self) -> Optional[str]:
+    def symbol(self) -> str | None:
         """The symbolic representation of this isotope, if it makes sense.
         Not all ZAIDs are actually representations of known isotopes.
 
@@ -132,7 +128,7 @@ class ZAID(int):
             return
 
     @property
-    def name(self) -> Optional[str]:
+    def name(self) -> str | None:
         """The full name of this isotope, if it makes sense. Not all ZAIDs are
         actually representations of known isotopes.
 

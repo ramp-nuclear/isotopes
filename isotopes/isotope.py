@@ -8,7 +8,7 @@ Currently, these physical attributes are limited in scope, to limit the memory
 footprint of using these isotopes.
 
 """
-from functools import lru_cache
+from functools import cache
 from importlib.resources import as_file, files
 
 import pandas as pd
@@ -20,7 +20,7 @@ class UnknownIsotopeError(ValueError):
     """An error for when the required Isotope for creation isn't in the database.
 
     """
-    pass
+    pass # noqa: PIE790
 
 
 class Isotope(ZAID):
@@ -64,7 +64,7 @@ class Isotope(ZAID):
         _df = pd.read_csv(path, index_col=0)
 
     # noinspection PyPep8Naming
-    @lru_cache(maxsize=None)
+    @cache
     def __new__(cls, Z: int, A: int, m: int, /):
         obj = super().__new__(cls, Z, A, m)
         try:

@@ -1,9 +1,7 @@
-from .isotope import Isotope
-from .zaid import ZAID
+from .isotope import Isotope as Isotope
+from .zaid import ZAID as ZAID
 
 avogadro: float
-ZAID = ZAID
-Isotope = Isotope
 H: Isotope
 Hydrogen: Isotope
 H1: Isotope
