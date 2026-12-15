@@ -9,7 +9,7 @@ Named usage
 First, if you are interactively looking to use or get information about an
 isotope, you can simply import it.
 This package lazily creates only those isotopes you actually use, and it uses
-a singlton approach to limit the memory footprint, so you should feel safe in
+a singleton approach to limit the memory footprint, so you should feel safe in
 importing any isotope you need.
 
 .. code-block:: python
@@ -39,7 +39,7 @@ we can only give you a ZAID object instead:
 Integer promotion
 ^^^^^^^^^^^^^^^^^
 Sometimes, you already have a ZAID as its integer number. This is often the case
-when you're deserialzing isotopes from some ascii or binary format.
+when you're deserializing isotopes from some ascii or binary format.
 In this case, you have an integer on your hand, which you want to promote back
 to an Isotope, if possible, or a ZAID, if not.
 In that case:

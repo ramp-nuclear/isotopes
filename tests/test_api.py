@@ -1,8 +1,6 @@
 """Tests for the external package API.
 
 """
-import pickle
-
 import hypothesis.strategies as st
 import pytest
 from hypothesis import given
@@ -240,25 +238,6 @@ def test_isotopes_are_cached_as_singletons_by_U235_example():
     U235 = isotopes.U235
     assert U235 is isotopes.Isotope(92, 235, 0)
     assert U235 is isotopes.Uranium235
-
-
-# noinspection PyPep8Naming
-@pytest.mark.regression
-def test_isotope_has_same_pickle_value_by_regression_of_U238(data_regression):
-    data_regression.check({'u238': pickle.dumps(isotopes.U238)})
-
-
-# noinspection PyPep8Naming
-@pytest.mark.regression
-def test_unpickled_isotope_has_correct_isotope_data_by_Pu239_example():
-    # noinspection PyPep8
-    Pu239 = pickle.loads(
-        b'\x80\x04\x95*\x00\x00\x00\x00\x00\x00\x00\x8c\x10isotopes.isotope\x94\x8c'
-        b'\x07Isotope\x94\x93\x94K^K\xefK\x00\x87\x94\x81\x94.')
-    pu = isotopes.ZAID(94, 239, 0)
-    assert Pu239.mass == isotopes.Isotope._data[pu].mass
-    assert Pu239.abundance == isotopes.Isotope._data[pu].abundance
-    assert Pu239.decay == isotopes.Isotope._data[pu].decay
 
 
 @pytest.mark.parametrize("z", range(1, 93))

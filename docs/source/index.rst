@@ -14,6 +14,8 @@ Welcome to Isotopes's documentation!
 
    usage
    isotopes
+   performance
+   data
    tests
 
 * :ref:`genindex`

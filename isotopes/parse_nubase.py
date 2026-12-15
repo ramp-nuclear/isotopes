@@ -1,8 +1,26 @@
 #!/bin/env python
-"""
-script to parse nubase file and generate standard csv.
+"""Parse a NUBASE ASCII table into the ``nubase2020.csv`` bundled with the package.
+
+This is a development script. It is not imported by the package, and it needs
+the ``nubase`` extra (numpy, pandas, scipy, parse, more-itertools)::
+
+    python isotopes/parse_nubase.py 2020 nubase_4.mas20.txt isotopes/nubase2020.csv
+
 The NuBase2020 file can be found at (Checked 11.2.2026):
     https://www.anl.gov/sites/www/files/2022-11/nubase_4.mas20.txt
+
+The output CSV is indexed by the ZAID value, with columns ``z, a, m, name, mass,
+decay, abundance``:
+
+- ``mass``: atomic mass in u, computed from the NUBASE mass excess.
+- ``decay``: ln(2)/half-life in 1/s. It is 0 for stable nuclei and ``inf`` for
+  particle-unbound nuclei or those without a half-life.
+- ``abundance``: natural abundance fraction, from the ``IS=`` entry in NUBASE's
+  decay-modes column; 0 if absent.
+
+Only states with ``m <= 6`` and a known mass are kept. A natural-element row
+(``A = 0``) is added for every element whose isotopic abundances sum to 1. Its
+mass is the abundance-weighted mean and its abundance is left empty.
 """
 import re
 from io import StringIO
@@ -36,6 +54,10 @@ from scipy.constants import (
     zetta,
 )
 
+# NUBASE's isomer letters, by the isomer index that NUBASE gives each state.
+# Unlike isotopes._format._isomer_symbols, this also lists indices 8 and 9
+# (i, j), which NUBASE uses for isobaric analog states. Those states are
+# parsed here but dropped from the output (only m <= 6 is kept).
 isomers = {0: '',
            1: 'm',
            2: 'n',
@@ -78,8 +100,10 @@ TIME_UNITS = {
 
 @np.vectorize
 def parse_time_unit(x: str, /):
-    """
-    parse time unit from nubase format
+    """Return the length, in seconds, of a NUBASE half-life unit such as ``ms`` or ``My``.
+
+    Returns NaN for an empty or unrecognized unit.
+
     >>> parse_time_unit('My')
     31556926080000.0
     >>> parse_time_unit('s')
@@ -95,17 +119,19 @@ def parse_time_unit(x: str, /):
 
 
 def calc_mass(A: int, mass_excess: float) -> float:
-    """Calculate the mass of a nucleus given the number of nuclei.
+    """Calculate an atomic mass from its NUBASE mass excess.
 
     Parameters
     ----------
-    A: the number of nucleons in the nucleus
-    mass_excess: The excess mass, in keV. This is physically the nuclear bonding
-                 energy.
+    A: int
+        The number of nucleons in the nucleus.
+    mass_excess: float
+        The mass excess (M - A u) c^2, in keV.
 
     Returns
     -------
-    The mass of the nucleus
+    float
+        The atomic mass, in u.
 
     """
     kev = kilo * eV
@@ -114,8 +140,18 @@ def calc_mass(A: int, mass_excess: float) -> float:
 
 
 def nubase_colspecs(format):
-    """
-    return NUBASE column specifications according to format.
+    """Return the fixed-width column specifications for a NUBASE edition.
+
+    Parameters
+    ----------
+    format: str
+        The NUBASE edition: '1997', '2003', '2012', '2016' or '2020'.
+
+    Returns
+    -------
+    list of (name, (start, end), dtype)
+        Only the columns that are read are included.
+
     """
     level = {
         '1997': 0,
@@ -161,6 +197,12 @@ def nubase_colspecs(format):
 
 
 def half_life(string):
+    """Parse a NUBASE half-life value (without its unit).
+
+    Returns ``inf`` for stable nuclei, 0.0 for particle-unbound ones, and NaN
+    for resonances or missing values. Uncertainty markers (``#<>~``) are
+    stripped.
+    """
     if not string or 'R' in string:
         return nan
     string = string.strip(' #<>~')
@@ -173,6 +215,7 @@ def half_life(string):
 
 
 def optional_float(string):
+    """Parse a float, returning NaN for an empty or 'non-exist' value."""
     if not string:
         return nan
     string = string.strip(' #<>~')
@@ -183,6 +226,15 @@ def optional_float(string):
 
 @np.vectorize
 def parse_name(name, i):
+    """Convert a NUBASE name such as ``235U`` or ``242Amm`` to ``U235`` or ``Am242m``.
+
+    Parameters
+    ----------
+    name: str
+        The NUBASE nuclide name, with the mass number first.
+    i: int
+        The NUBASE isomer index (see ``isomers``).
+    """
     match = parse.search('{:d}{:l}', name.replace(' ', ''))
     if i > 0:
         return match[1].removesuffix(isomers[i]).rstrip('x') + str(match[0]) + isomers[i]
@@ -192,6 +244,7 @@ def parse_name(name, i):
 
 @np.vectorize
 def parse_abundance(string):
+    """Return the natural abundance fraction from an ``IS=<percent>`` entry, or 0.0."""
     if not string:
         return 0.0
     if match := parse.search('IS={:g}', string):
@@ -201,10 +254,20 @@ def parse_abundance(string):
 
 
 def ispositive(x):
+    """Elementwise ``x`` is finite and positive."""
     return np.isfinite(x) & (x > 0)
 
 
 def parse_nubase(input, output, format):
+    """Parse the NUBASE file ``input`` and write the package CSV to ``output``.
+
+    See the module documentation for the output format.
+
+    Raises
+    ------
+    ValueError
+        If an element's natural abundances are nonzero but do not sum to 1.
+    """
     (*names,), (*colspecs,), (*_dtypes,) = unzip(nubase_colspecs(format))
     converters = {
         'mass': optional_float,

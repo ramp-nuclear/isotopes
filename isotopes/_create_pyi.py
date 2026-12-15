@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""A short script that generates the .pyi file contents and prints them to screen.
+"""Generate the contents of ``isotopes/__init__.pyi`` and print them.
 
+Run through ``scripts/create_pyi.sh``. ``tests/test_automatic_complete_pyi.py``
+checks that the committed ``.pyi`` file is up to date.
 """
 from isotopes import Isotope
 
 
 def pyi_string() -> str:
+    """Return the ``.pyi`` stub text, with one entry per symbol and name of each known isotope."""
     # noinspection PyProtectedMember
     s1 = '''from .isotope import Isotope
 from .zaid import ZAID
