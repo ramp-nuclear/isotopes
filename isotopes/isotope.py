@@ -246,4 +246,4 @@ class Isotope(ZAID):
 
     def __getstate__(self):
         """Pickle no state: an Isotope is restored by its ``(Z, A, m)`` alone."""
-        return None
+        return

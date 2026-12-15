@@ -48,7 +48,6 @@ from .zaid import ZAID as ZAID
 
 # The naming using uppercase letters here is preferable since these are known
 # scientific notations.
-# noinspection PyPep8Naming
 def __getattr__(name):
     """Create isotopes on demand when they are imported or accessed by name.
 

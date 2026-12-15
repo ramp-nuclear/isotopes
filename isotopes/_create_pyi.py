@@ -9,7 +9,6 @@ from isotopes import Isotope
 
 def pyi_string() -> str:
     """Return the ``.pyi`` stub text, with one entry per symbol and name of each known isotope."""
-    # noinspection PyProtectedMember
     s1 = '''from .isotope import Isotope
 from .zaid import ZAID
 
