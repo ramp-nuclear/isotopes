@@ -39,7 +39,7 @@ from ._format import (
     _isotope_symbols as _isotope_symbols,
     _isotope_names as _isotope_names,
 )
-from .isotope import Isotope
+from .isotope import Isotope as Isotope
 from .zaid import ZAID as ZAID
 
 
