@@ -25,14 +25,12 @@ Examples
 >>> H.abundance
 {H1: 0.999855, H2: 0.000145}
 >>> H3.decay
-1.782871574100462e-09
+1.7828715741004621e-09
 >>> Hydrogen2.A
 2
 >>> Xenon135m1.m
 1
 """
-
-from scipy.constants import Avogadro
 
 from ._format import (
     _isomer_symbols as _isomer_symbols,
@@ -60,4 +58,6 @@ def __getattr__(name):
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
-avogadro = Avogadro * 1e-24
+#: Avogadro constant (exact SI 2019 value), scaled by 1e-24 (barn = 1e-24 cm^2),
+#: so that number densities come out in atoms/(barn*cm).
+avogadro = 6.02214076e23 * 1e-24

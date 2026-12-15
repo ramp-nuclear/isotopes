@@ -4,3 +4,6 @@ dependencies:
   - hypothesis
   - parse
   - more-itertools
+  - numpy
+  - pandas
+  - scipy

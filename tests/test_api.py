@@ -256,9 +256,9 @@ def test_unpickled_isotope_has_correct_isotope_data_by_Pu239_example():
         b'\x80\x04\x95*\x00\x00\x00\x00\x00\x00\x00\x8c\x10isotopes.isotope\x94\x8c'
         b'\x07Isotope\x94\x93\x94K^K\xefK\x00\x87\x94\x81\x94.')
     pu = isotopes.ZAID(94, 239, 0)
-    assert Pu239.mass == isotopes.Isotope._df.loc[pu]['mass']
-    assert Pu239.abundance == isotopes.Isotope._df.loc[pu]['abundance']
-    assert Pu239.decay == isotopes.Isotope._df.loc[pu]['decay']
+    assert Pu239.mass == isotopes.Isotope._data[pu].mass
+    assert Pu239.abundance == isotopes.Isotope._data[pu].abundance
+    assert Pu239.decay == isotopes.Isotope._data[pu].decay
 
 
 @pytest.mark.parametrize("z", range(1, 93))

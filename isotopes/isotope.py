@@ -8,12 +8,37 @@ Currently, these physical attributes are limited in scope, to limit the memory
 footprint of using these isotopes.
 
 """
+import csv
 from functools import cache
-from importlib.resources import as_file, files
-
-import pandas as pd
+from importlib.resources import files
+from math import nan
+from typing import ClassVar, NamedTuple
 
 from isotopes.zaid import ZAID
+
+
+class _NubaseRecord(NamedTuple):
+    """One row of the bundled NUBASE 2020 table (see ``parse_nubase.py``)."""
+    z: int
+    a: int
+    m: int
+    name: str
+    mass: float
+    decay: float
+    abundance: float  # NaN for natural elements (A=0)
+
+
+def _load_nubase() -> dict[int, _NubaseRecord]:
+    """Read the bundled CSV into a dict keyed by the integer ZAID value.
+
+    """
+    with files("isotopes").joinpath("nubase2020.csv").open(newline='') as f:
+        reader = csv.reader(f)
+        next(reader)  # header 
+        return {int(zaid): _NubaseRecord(int(z), int(a), int(m), name,
+                                         float(mass), float(decay),
+                                         float(abundance) if abundance else nan)
+                for zaid, z, a, m, name, mass, decay, abundance in reader}
 
 
 class UnknownIsotopeError(ValueError):
@@ -32,20 +57,14 @@ class Isotope(ZAID):
     objects that can be assigned nuclear properties, which is what most users
     of this package are expected to eventually want to do.
 
+    Isotopes are singletons: ``Isotope(92, 235, 0) is Isotope(92, 235, 0)``.
+    Instances hold no data of their own. The physical properties (``mass``,
+    ``decay`` and ``abundance``) are looked up in a shared class-level table, so
+    an Isotope costs about as much memory as a plain int.
+
     See Also
     --------
     :class:`isotopes.zaid.ZAID`: For ZAID representation with Z, A and m
-
-    Attributes
-    ----------
-    mass: float
-        Mass of a nucleus of this isotope, in unified atomic mass units (1u = 1g/mol).
-        For elements, it is the abundance-weighted mass.
-    decay: float
-        Decay rate (1/s) of the isotope. That is ln(2)/half-life.
-    abundance: float or dict[Isotope, float]
-        Fractional natural abundance of the isotope in nature.
-        For elements, this is a dictionary for its naturally occuring isotopes.
 
     Examples
     --------
@@ -59,25 +78,54 @@ class Isotope(ZAID):
     <class 'float'>
 
     """
-    with as_file(files("isotopes").joinpath("nubase2020.csv")) as path:
-        _df = pd.read_csv(path, index_col=0)
+    __slots__ = ()
+
+    _data: ClassVar[dict[int, _NubaseRecord]] = _load_nubase()
+    # Natural-element abundance dicts, built on first access (keyed by Z).
+    _element_abundances: ClassVar[dict[int, dict["Isotope", float]]] = {}
 
     # noinspection PyPep8Naming
     @cache
     def __new__(cls, Z: int, A: int, m: int, /):
         obj = super().__new__(cls, Z, A, m)
-        try:
-            obj.mass = float(cls._df.loc[obj]['mass'])
-        except KeyError as e:
-            raise UnknownIsotopeError(f"Unknown isotope for {(Z, A, m)=}") from e
-        obj.decay = float(cls._df.loc[obj]['decay'])
-        if A == 0:
-            df = cls._df[cls._df['z'] == Z].set_index(['z', 'a', 'm'])
-            obj.abundance = {Isotope(z, a, n): float(val) for (z, a, n), val in
-                             df[df['abundance'] > 0.0]['abundance'].to_dict().items()}
-        else:
-            obj.abundance = float(cls._df.loc[obj]['abundance'])
+        if obj not in cls._data:
+            raise UnknownIsotopeError(f"Unknown isotope for {(Z, A, m)=}")
         return obj
+
+    @property
+    def mass(self) -> float:
+        """Mass of a nucleus of this isotope, in unified atomic mass units
+        (1u = 1g/mol). For natural elements (A=0), it is the abundance-weighted
+        mass.
+        """
+        return self._data[self].mass
+
+    @property
+    def decay(self) -> float:
+        """Decay rate (1/s) of the isotope, that is ln(2)/half-life.
+        It is 0.0 for stable isotopes and for natural elements.
+        """
+        return self._data[self].decay
+
+    @property
+    def abundance(self) -> "float | dict[Isotope, float]":
+        """Fractional natural abundance of the isotope in nature.
+
+        For natural elements (A=0), this is instead a dictionary that maps each
+        naturally occurring isotope of the element to its abundance. The same
+        dictionary object is returned on every access, so do not mutate it.
+        """
+        record = self._data[self]
+        if record.a != 0:
+            return record.abundance
+        Z = record.z
+        try:
+            return self._element_abundances[Z]
+        except KeyError:
+            ab = {Isotope(r.z, r.a, r.m): r.abundance
+                  for r in self._data.values()
+                  if r.z == Z and r.abundance > 0.0}
+            return self._element_abundances.setdefault(Z, ab)
 
     @classmethod
     def from_zaid(cls, zaid: ZAID) -> "Isotope":

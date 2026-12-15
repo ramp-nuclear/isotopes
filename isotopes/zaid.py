@@ -49,8 +49,11 @@ class ZAID(int):
 
     """
 
+    # No per-instance __dict__, so a ZAID is barely larger than a plain int.
+    # ZAIDs are not cached/interned; compare them with ==, not with `is`.
+    __slots__ = ()
+
     # noinspection PyInitNewSignature
-    @cache
     def __new__(cls, Z: int, A: int, m: int, /):
         if Z < 0:
             raise ValueError(f"{Z=} must be non-negative.")
