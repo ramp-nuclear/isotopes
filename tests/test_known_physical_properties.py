@@ -9,7 +9,6 @@ import pytest
 import isotopes
 
 
-# noinspection PyPep8Naming
 def test_u235_properties():
     U235 = isotopes.U235
     assert U235.symbol == 'U235'
@@ -18,7 +17,6 @@ def test_u235_properties():
     assert U235.mass == pytest.approx(235.044, 1e-6)
 
 
-# noinspection PyPep8Naming
 def test_al_properties():
     Al27 = isotopes.Al27
     assert Al27.symbol == 'Al27'

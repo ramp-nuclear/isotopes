@@ -1,6 +1,12 @@
-lint.extend-select = ["I"]
+lint.extend-select = ["I", "D"]
 line-length = 120
 exclude = ["build", "docs"]
 
+[lint.pydocstyle]
+convention = "numpy"
+
 [lint.per-file-ignores]
 "*__init__.py" = ["F403", "I001"]
+# Docstrings are required in the package, but not in tests or generated stubs.
+"tests/*" = ["D"]
+"*.pyi" = ["D"]

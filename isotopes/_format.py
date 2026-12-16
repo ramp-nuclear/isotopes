@@ -1,5 +1,12 @@
-"""A data module for known isotope names.
+"""Element symbols and names, isomer letters, and the patterns that parse isotope names.
 
+All tables are :class:`~bidict.frozenbidict` objects, which map in both
+directions (``.inverse``):
+
+- ``_isotope_symbols``: Z -> element symbol (``0: 'n'``, ``92: 'U'``).
+- ``_isotope_names``: Z -> English element name (``92: 'Uranium'``).
+- ``_isomer_symbols``: isomeric state m -> NUBASE letter (``1: 'm'``, ``2: 'n'``).
+  Only states 0-6 are listed, because the bundled data has no states above 6.
 """
 import re
 

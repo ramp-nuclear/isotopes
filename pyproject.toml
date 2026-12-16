@@ -27,17 +27,26 @@ classifiers = [
 keywords = ["nuclear", "isotope"]
 dependencies = [
     "bidict",
-    "scipy",
-    "pandas",
 ]
 
 [project.optional-dependencies]
+# Only needed to regenerate nubase2020.csv with isotopes/parse_nubase.py.
+nubase = [
+    "more-itertools",
+    "numpy",
+    "pandas",
+    "parse",
+    "scipy",
+]
 test = [
     "hypothesis",
     "more-itertools",
+    "numpy",
+    "pandas",
     "parse",
     "pytest",
-    "pytest-regressions"
+    "pytest-regressions",
+    "scipy"
 ]
 
 [project.urls]
