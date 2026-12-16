@@ -9,12 +9,10 @@ from isotopes import Isotope
 
 def pyi_string() -> str:
     """Return the ``.pyi`` stub text, with one entry per symbol and name of each known isotope."""
-    s1 = '''from .isotope import Isotope
-from .zaid import ZAID
+    s1 = '''from .isotope import Isotope as Isotope
+from .zaid import ZAID as ZAID
 
-avogadro: float
-ZAID = ZAID
-Isotope = Isotope'''
+avogadro: float'''
     isos = (Isotope.from_name(r.name) for r in Isotope._data.values() if r.z > 0)
     isostrings = (f"\n{iso.symbol}: Isotope" + (f"\n{iso.name}: Isotope" if iso.name else "") for iso in isos)
     return s1 + ''.join(isostrings) + '\n'
