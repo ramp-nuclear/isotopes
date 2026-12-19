@@ -25,7 +25,7 @@ the package small.
 import csv
 from functools import cache
 from importlib.resources import files
-from math import isnan, nan
+from math import nan
 from typing import ClassVar, NamedTuple
 
 from isotopes.zaid import ZAID
