@@ -41,6 +41,7 @@ class _NubaseRecord(NamedTuple):
     mass: float
     decay: float
     abundance: float  # NaN for natural elements (A=0)
+    excitation_energy: float | None
 
 
 def _load_nubase() -> dict[int, _NubaseRecord]:
@@ -50,8 +51,10 @@ def _load_nubase() -> dict[int, _NubaseRecord]:
         next(reader)  # header 
         return {int(zaid): _NubaseRecord(int(z), int(a), int(m), name,
                                          float(mass), float(decay),
-                                         float(abundance) if abundance else nan)
-                for zaid, z, a, m, name, mass, decay, abundance in reader}
+                                         float(abundance) if abundance else nan,
+                                         float(exc_ener) if exc_ener else None,
+                                         )
+                for zaid, z, a, m, name, mass, decay, abundance, exc_ener in reader}
 
 
 class UnknownIsotopeError(ValueError):
@@ -165,6 +168,15 @@ class Isotope(ZAID):
                   for r in self._data.values()
                   if r.z == Z and r.abundance > 0.0}
             return self._element_abundances.setdefault(Z, ab)
+
+    @property
+    def excitation_energy(self) -> float | None:
+        """Excitation energy, in eV, of the isomer relative to its ground state.
+
+        It is nan if the information is missing in the data, 0 for ground states.
+
+        """
+        return self._data[self].excitation_energy
 
     @classmethod
     def from_zaid(cls, zaid: ZAID) -> "Isotope":
